@@ -5,12 +5,13 @@ with bids thinning under $1,425. Invalidation: a single
 exact print, $1,452.00 -- trade there and the call is
 simply wrong, no wiggle room, no range to hide in.
 
-Levels were set against the live tape at rebuild time,
-2026-12-09 about 08:40 WITA: Coinbase spot $1,432.75,
-Kraken last $1,433.03, the prior 24 hours spanning
-$1,405.44 to $1,465.99. So $1,425 sits just under spot
-where bids were thin, and $1,452 is a clean reclaim
-level well above it -- reaching it kills the thesis.
+The levels come from the live tape at rebuild time,
+2026-12-09, roughly 08:40 WITA: Coinbase spot printed
+$1,432.75 and Kraken's last trade was $1,433.03, with
+the prior 24 hours spanning $1,405.44 to $1,465.99.
+$1,425 sits just under spot, where bids looked thin;
+$1,452 is a clean reclaim above it, so a trade there
+kills the thesis outright.
 
 Five candidate calls went through a local judge filter
 on the bounty's criteria, verbatim and in order; after
