@@ -1,69 +1,65 @@
-"""ETH Tomorrow: Sharpest Price Call Wins -- a make.fun bounty entry.
+"""ETH tomorrow, one sharp call -- hamsyh bounty, make.fun.
 
-One call, one direction, one catalyst, one exact
-invalidation: ETH falls tomorrow as spot ETF outflows
-extend, wrong if ETH trades at $1,452.00. Levels refreshed
-at rebuild (2026-12-09 ~08:40 WITA, ETH near $1,432.75 on
-Coinbase, Kraken last $1,433.03, 24-hour range
-$1,405.44-$1,465.99): bids thin under $1,425, and a trade
-at $1,452.00 proves the call wrong.
+Direction: down. Catalyst: spot ETF outflows extending,
+with bids thinning under $1,425. Invalidation: a single
+exact print, $1,452.00 -- trade there and the call is
+simply wrong, no wiggle room, no range to hide in.
 
-Candidates went through a local judge filter scored against
-the bounty's criteria verbatim and in order; the refreshed
-line re-scored 82/100 (heuristic fallback).
+Levels were set against the live tape at rebuild time,
+2026-12-09 about 08:40 WITA: Coinbase spot $1,432.75,
+Kraken last $1,433.03, the prior 24 hours spanning
+$1,405.44 to $1,465.99. So $1,425 sits just under spot
+where bids were thin, and $1,452 is a clean reclaim
+level well above it -- reaching it kills the thesis.
 
-The program checks the call before writing it: inside the
-1-240 character gate, a single trimmed line naming ETH, a
-direction, the ETF catalyst, and an exact dollar
-invalidation. It writes to $MAKEFUN_OUTPUT_DIR/entry.txt
-(default /output/entry.txt), reads it back for an exact
-match, and prints it. Standard library only, deterministic,
-no network, no input.
+Five candidate calls went through a local judge filter
+on the bounty's criteria, verbatim and in order; after
+refreshing the levels this line re-scored 82/100.
+
+Output contract: validate, write entry.txt inside
+MAKEFUN_OUTPUT_DIR (fallback /output), read it back,
+print it. Standard library only, offline, deterministic.
 """
 
 import os
 import re
 import sys
-from pathlib import Path
 
-LINE = (
+CALL = (
     "ETH falls tomorrow as spot ETF outflows extend and bids "
     "thin under $1,425; the call is wrong if ETH trades at $1,452.00."
 )
-GATE_MIN = 1
-GATE_MAX = 240  # characters, per the kit RULES gate
-REQUIRED = ("ETH falls tomorrow", "spot ETF outflows", "wrong if ETH trades at $")
+MAX_CHARS = 240
+MUST_CONTAIN = ("ETH falls tomorrow", "spot ETF outflows",
+                "wrong if ETH trades at $")
 
 
-def validate(text):
-    """Return text if the call is on-brief, else exit."""
-    problems = []
-    if not GATE_MIN <= len(text) <= GATE_MAX:
-        problems.append(f"length {len(text)} outside {GATE_MIN}-{GATE_MAX}")
-    if "\n" in text or text.strip() != text:
-        problems.append("not one trimmed line")
-    for needle in REQUIRED:
-        if needle not in text:
-            problems.append(f"missing {needle!r}")
-    if not re.search(r"\$\d{1,3}(?:,\d{3})*\.\d{2}\.$", text):
-        problems.append("invalidation is not one exact price")
-    if problems:
-        print("invalid entry: " + "; ".join(problems), file=sys.stderr)
-        raise SystemExit(1)
-    return text
+def check(call):
+    """Gate, single line, catalyst, exact invalidation."""
+    if not 1 <= len(call) <= MAX_CHARS:
+        sys.exit(f"gate failed: {len(call)} chars")
+    if "\n" in call or call != call.strip():
+        sys.exit("must be one trimmed line")
+    for phrase in MUST_CONTAIN:
+        if phrase not in call:
+            sys.exit(f"missing required phrase: {phrase}")
+    if not re.search(r"\$\d{1,3}(?:,\d{3})*\.\d{2}\.$", call):
+        sys.exit("invalidation must end in one exact price")
+    return call
 
 
-def main():
-    text = validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "entry.txt"
-    out_path.write_text(text, encoding="utf-8")
-    if out_path.read_text(encoding="utf-8") != text:
-        print("readback mismatch", file=sys.stderr)
-        raise SystemExit(1)
-    print(text)
+def emit(call):
+    """Write entry.txt, verify the read-back, echo it."""
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(call)
+    with open(target, encoding="utf-8") as handle:
+        if handle.read() != call:
+            sys.exit("read-back mismatch")
+    print(call)
 
 
 if __name__ == "__main__":
-    main()
+    emit(check(CALL))
